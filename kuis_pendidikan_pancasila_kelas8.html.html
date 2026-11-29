@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kuis Pendidikan Pancasila Kelas 8</title>
+<style>
+:root{--navy:#183153;--blue:#2463eb;--pale:#eef4ff;--gold:#f6b73c;--green:#16834b;--red:#d94343;--ink:#243044;--muted:#667085}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(140deg,#eef4ff,#f8fbff 45%,#fff6e8);color:var(--ink);min-height:100vh;padding:22px 12px}
+.wrap{max-width:800px;margin:0 auto}
+header{text-align:center;padding:18px 10px 12px}
+.flag{font-size:38px}
+h1{margin:8px 0;color:var(--navy);font-size:clamp(23px,5vw,34px);line-height:1.2}
+.subtitle{color:var(--muted);margin:8px auto;max-width:600px}
+.card{background:#fff;border-radius:20px;padding:clamp(18px,4vw,30px);box-shadow:0 10px 35px rgba(24,49,83,.10);border:1px solid #e4ebf5}
+.hidden{display:none!important}
+.field{margin:15px 0}
+label{display:block;font-weight:700;margin-bottom:7px}
+input{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:12px;font-size:16px}
+button{border:0;border-radius:12px;padding:12px 18px;font-weight:750;font-size:15px;cursor:pointer;transition:.15s}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:var(--blue);color:white}
+.secondary{background:#e9eff8;color:var(--navy)}
+button:hover:not(:disabled){filter:brightness(.96);transform:translateY(-1px)}
+.rules{background:var(--pale);border-radius:12px;padding:14px 16px;margin:16px 0;line-height:1.6}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.pill{background:#eaf1ff;color:#204eaa;padding:7px 11px;border-radius:999px;font-weight:700;font-size:13px}
+.progress{height:9px;background:#e7edf5;border-radius:999px;overflow:hidden;margin:12px 0 22px}
+.bar{height:100%;width:0;background:linear-gradient(90deg,#2463eb,#56a5ff);transition:width .2s}
+.qnum{color:var(--muted);font-weight:700;font-size:14px}
+.question{font-size:20px;font-weight:750;line-height:1.45;margin:8px 0 18px;color:var(--navy)}
+.options{display:grid;gap:10px}
+.option{display:flex;align-items:flex-start;gap:11px;padding:13px;border:2px solid #e3e9f1;border-radius:13px;cursor:pointer;line-height:1.45}
+.option:hover{border-color:#9ab9ff;background:#f8faff}
+.option.selected{border-color:var(--blue);background:#eff5ff}
+.letter{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border-radius:50%;background:#eef2f7;font-weight:800}
+.selected .letter{background:var(--blue);color:#fff}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+.nav button{min-width:120px}
+.note{font-size:13px;color:var(--muted);margin-top:12px}
+.result{text-align:center}
+.score{font-size:64px;font-weight:900;color:var(--blue);line-height:1}
+.resultgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}
+.stat{background:#f4f7fb;border-radius:14px;padding:14px}
+.stat strong{display:block;font-size:25px;color:var(--navy)}
+.stat span{color:var(--muted);font-size:13px}
+.review{text-align:left;margin-top:20px}
+.reviewitem{padding:14px;border-radius:12px;margin:10px 0;background:#f7f9fc;border-left:4px solid #cbd5e1}
+.reviewitem.correct{border-left-color:var(--green)}
+.reviewitem.wrong{border-left-color:var(--red)}
+.reviewitem h3{font-size:15px;margin:0 0 8px}
+.reviewitem p{margin:5px 0;font-size:14px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
+@media(max-width:520px){.nav button{min-width:0;flex:1}.resultgrid{gap:6px}.stat{padding:10px}.stat strong{font-size:21px}.question{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="flag">🇮🇩</div>
+<h1>Kuis Pendidikan Pancasila</h1>
+<p class="subtitle">Kelas VIII SMP · 30 Soal Pilihan Ganda</p>
+</header>
+<section id="start" class="card">
+<h2>Selamat datang, pejuang Pancasila! ✨</h2>
+<p>Isi identitas terlebih dahulu sebelum memulai kuis.</p>
+<div class="field"><label for="studentName">Nama lengkap</label><input id="studentName" placeholder="Tuliskan nama lengkap" autocomplete="name"></div>
+<div class="field"><label for="studentClass">Kelas</label><input id="studentClass" placeholder="Contoh: VIII A"></div>
+<div class="rules"><strong>Petunjuk pengerjaan</strong><br>• Terdapat 30 soal pilihan ganda.<br>• Pilih satu jawaban yang paling tepat.<br>• Kamu dapat kembali ke soal sebelumnya.<br>• Pastikan semua soal terjawab sebelum menekan Selesai.<br>• Nilai akan muncul setelah kuis dikumpulkan.</div>
+<button class="primary" id="begin">Mulai Kuis</button>
+</section>
+<section id="quiz" class="card hidden">
+<div class="toprow"><span class="pill" id="studentBadge"></span><span class="qnum" id="qCount"></span></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div id="question" class="question"></div>
+<div id="options" class="options"></div>
+<div class="nav"><button class="secondary" id="prev">← Sebelumnya</button><button class="primary" id="next">Berikutnya →</button><button class="primary hidden" id="finish">Kumpulkan Jawaban</button></div>
+<p class="note" id="answeredNote"></p>
+</section>
+<section id="result" class="card hidden result">
+<h2>Kuis selesai! 🎉</h2>
+<p id="resultName"></p>
+<div class="score" id="score"></div><p>Nilai akhir</p>
+<div class="resultgrid">
+<div class="stat"><strong id="correctN">0</strong><span>Benar</span></div>
+<div class="stat"><strong id="wrongN">0</strong><span>Salah</span></div>
+<div class="stat"><strong id="unansweredN">0</strong><span>Kosong</span></div>
+</div>
+<button class="secondary" id="showReview">Lihat Pembahasan Jawaban</button>
+<div id="review" class="review hidden"></div>
+<div style="margin-top:20px"><button class="primary" onclick="location.reload()">Ulangi Kuis</button></div>
+<p class="note">Catatan: hasil kuis ditampilkan di perangkat siswa. File ini belum mengirim atau menyimpan nilai ke guru secara otomatis.</p>
+</section>
+<footer>Belajar memahami, mengamalkan, dan menjaga nilai Pancasila.</footer>
+</div>
+<script>
+const data=[
+{q:"Pancasila disebut sebagai dasar negara Indonesia karena Pancasila berfungsi sebagai ...",o:["pedoman untuk mengatur kehidupan pribadi saja","landasan dalam penyelenggaraan pemerintahan dan kehidupan bernegara","aturan yang hanya berlaku bagi para pejabat negara","kebudayaan yang hanya berlaku di daerah tertentu"],a:1,e:"Pancasila menjadi landasan penyelenggaraan negara dan pembentukan aturan."},
+{q:"Penerapan Pancasila sebagai dasar negara dapat ditunjukkan melalui tindakan ...",o:["membuat kebijakan negara yang mengutamakan kepentingan kelompok tertentu","membiarkan masyarakat menyelesaikan semua masalah tanpa aturan","menjadikan nilai-nilai Pancasila sebagai dasar dalam membuat peraturan","mengutamakan kepentingan pribadi dalam penyelenggaraan negara"],a:2,e:"Peraturan dan kebijakan negara harus berlandaskan nilai-nilai Pancasila."},
+{q:"Pancasila sebagai pandangan hidup bangsa berarti Pancasila digunakan sebagai ...",o:["pedoman dalam bersikap dan bertindak sehari-hari","simbol negara yang hanya dipajang di ruang pemerintahan","dasar untuk membatasi hubungan antarwarga","aturan yang hanya wajib dipahami generasi tua"],a:0,e:"Pandangan hidup menjadi pedoman warga dalam kehidupan sehari-hari."},
+{q:"Ketika temanmu berbeda agama sedang menjalankan ibadah, sikap yang sesuai dengan Pancasila adalah ...",o:["mengajaknya bermain agar tidak bosan","mengganggunya karena memiliki kebiasaan berbeda","meminta teman lain mengabaikannya","menghormati dan memberikan kesempatan kepadanya untuk beribadah"],a:3,e:"Menghormati kebebasan beribadah sesuai nilai sila pertama."},
+{q:"Pancasila sebagai ideologi negara memiliki arti bahwa Pancasila ...",o:["dapat diganti dengan ideologi lain sesuai keinginan masyarakat","menjadi cita-cita, nilai, dan arah kehidupan berbangsa dan bernegara","hanya digunakan ketika Indonesia menghadapi masalah","mengatur seluruh kegiatan pribadi secara terperinci"],a:1,e:"Ideologi memberi arah, cita-cita, dan nilai bersama bagi bangsa."},
+{q:"Siswa dari latar belakang suku dan budaya berbeda tetap bekerja sama. Hal ini menunjukkan ...",o:["menghilangkan seluruh perbedaan","mengutamakan budaya kelompok mayoritas","mewujudkan persatuan dalam keberagaman","membatasi pergaulan dengan kelompok lain"],a:2,e:"Pancasila mengarahkan bangsa untuk menjaga persatuan di tengah keberagaman."},
+{q:"Perbedaan Pancasila sebagai dasar negara dan pandangan hidup bangsa adalah ...",o:["dasar negara menjadi landasan penyelenggaraan negara, pandangan hidup menjadi pedoman perilaku","dasar negara hanya berlaku di sekolah, pandangan hidup hanya di rumah","dasar negara mengatur individu, pandangan hidup mengatur pemerintahan","keduanya hanya berfungsi sebagai simbol"],a:0,e:"Dasar negara berkaitan dengan penyelenggaraan negara; pandangan hidup menjadi pedoman sikap."},
+{q:"Badan yang dibentuk untuk mempersiapkan kemerdekaan dan membahas dasar negara serta rancangan konstitusi adalah ...",o:["KNIP","BPUPKI","DPR","MPR"],a:1,e:"BPUPKI mempelajari dan mempersiapkan hal-hal penting menuju kemerdekaan."},
+{q:"Sidang pertama BPUPKI yang membahas dasar negara berlangsung pada ...",o:["10–17 Juli 1945","17–18 Agustus 1945","29 Mei–1 Juni 1945","20–25 Agustus 1945"],a:2,e:"Sidang pertama BPUPKI berlangsung 29 Mei sampai 1 Juni 1945."},
+{q:"Tokoh yang menyampaikan gagasan tentang Pancasila pada tanggal 1 Juni 1945 adalah ...",o:["Mohammad Hatta","Mohammad Yamin","Soepomo","Ir. Soekarno"],a:3,e:"Ir. Soekarno menyampaikan pidato tentang dasar negara pada 1 Juni 1945."},
+{q:"Panitia Sembilan menghasilkan dokumen penting yang dikenal dengan nama ...",o:["Piagam Jakarta","Dekret Presiden","Sumpah Pemuda","Maklumat Pemerintah"],a:0,e:"Piagam Jakarta dirumuskan oleh Panitia Sembilan pada 22 Juni 1945."},
+{q:"UUD 1945 disahkan oleh PPKI pada tanggal ...",o:["1 Juni 1945","22 Juni 1945","18 Agustus 1945","17 Agustus 1945"],a:2,e:"PPKI mengesahkan UUD 1945 pada 18 Agustus 1945."},
+{q:"Salah satu keputusan penting PPKI tanggal 18 Agustus 1945 adalah ...",o:["membentuk BPUPKI","mengesahkan UUD 1945","membentuk organisasi pergerakan nasional","menyusun Sumpah Pemuda"],a:1,e:"PPKI mengesahkan UUD 1945 dan menetapkan beberapa keputusan awal negara."},
+{q:"UUD 1945 memiliki kedudukan sebagai ...",o:["peraturan yang kedudukannya sama dengan peraturan daerah","aturan yang hanya berlaku bagi lembaga pemerintahan","pedoman yang tidak memiliki kekuatan hukum","hukum dasar tertulis negara Indonesia"],a:3,e:"UUD NRI Tahun 1945 adalah hukum dasar tertulis negara."},
+{q:"Fungsi UUD 1945 bagi penyelenggaraan negara adalah ...",o:["memberikan kekuasaan tanpa batas kepada pemerintah","mengatur dan membatasi kekuasaan serta menjamin hak warga negara","menggantikan seluruh peraturan masyarakat","mengatur kebiasaan setiap keluarga secara langsung"],a:1,e:"Konstitusi mengatur kewenangan lembaga negara dan melindungi hak warga."},
+{q:"Pejabat membuat kebijakan yang melanggar hak warga negara. Berdasarkan fungsi UUD, tindakan itu ...",o:["dibenarkan jika dilakukan pejabat tinggi","boleh jika menguntungkan pemerintah","tidak boleh karena kekuasaan harus dijalankan sesuai konstitusi","boleh karena warga tidak berhak menolak"],a:2,e:"Pemerintah harus bertindak sesuai konstitusi dan menghormati hak warga."},
+{q:"Contoh penerapan nilai UUD di lingkungan tempat tinggal adalah ...",o:["mengikuti musyawarah warga dan menghargai pendapat tetangga","menolak kerja bakti karena bukan kepentingan pribadi","menggunakan fasilitas umum tanpa memikirkan orang lain","memaksakan keputusan sendiri kepada warga"],a:0,e:"Musyawarah dan menghormati warga mencerminkan kehidupan demokratis."},
+{q:"Ketika warga melakukan kerja bakti, sikap yang ditunjukkan adalah ...",o:["individualisme","tidak peduli lingkungan","mengutamakan kepentingan pribadi","gotong royong dan tanggung jawab sebagai warga"],a:3,e:"Kerja bakti menunjukkan gotong royong dan tanggung jawab sosial."},
+{q:"Contoh pelaksanaan hak dan kewajiban secara seimbang adalah ...",o:["menuntut hak tanpa kewajiban","memperoleh pendidikan dan belajar dengan sungguh-sungguh","menghindari kewajiban karena telah membayar pajak","menggunakan hak dengan mengabaikan orang lain"],a:1,e:"Hak mendapatkan pendidikan disertai kewajiban belajar dan menghormati aturan."},
+{q:"Peraturan di rumah dibuat dengan tujuan ...",o:["membatasi kebebasan semua anggota keluarga","membuat anak tidak dapat berkembang","menciptakan kehidupan keluarga yang tertib, aman, dan bertanggung jawab","memberikan kekuasaan penuh kepada satu anggota"],a:2,e:"Kesepakatan rumah membantu menciptakan suasana tertib dan saling menghargai."},
+{q:"Rani merapikan tempat tidur dan membantu membersihkan rumah sesuai kesepakatan. Ini menunjukkan ...",o:["kepatuhan terhadap peraturan rumah dan tanggung jawab","sikap takut kepada keluarga","keterpaksaan menjalani kehidupan","keinginan mendapatkan pujian"],a:0,e:"Rani menjalankan aturan rumah dan tanggung jawabnya."},
+{q:"Siswa sengaja terlambat karena bermain sebelum berangkat. Ia ditegur. Tujuan teguran adalah ...",o:["mempermalukan siswa","membuat siswa tidak ingin sekolah","membatasi hak belajar","mengingatkan agar lebih disiplin dan menaati aturan"],a:3,e:"Teguran yang mendidik bertujuan memperbaiki perilaku dan kedisiplinan."},
+{q:"Warga membuang sampah ke sungai meskipun dilarang. Dampak yang mungkin terjadi adalah ...",o:["lingkungan menjadi lebih bersih","banjir dan pencemaran lingkungan","warga semakin nyaman menggunakan sungai","aturan kebersihan tidak diperlukan"],a:1,e:"Sampah dapat menyumbat aliran dan mencemari sungai."},
+{q:"Peraturan negara perlu ditaati seluruh warga untuk ...",o:["menghilangkan kebebasan warga","menguntungkan pemerintah saja","menciptakan ketertiban, keadilan, dan kepastian hukum","melarang masyarakat menyampaikan pendapat"],a:2,e:"Aturan mendukung ketertiban, perlindungan, keadilan, dan kepastian hukum."},
+{q:"Peraturan yang memiliki kedudukan tertinggi dalam hierarki peraturan perundang-undangan adalah ...",o:["UUD Negara Republik Indonesia Tahun 1945","Peraturan Presiden","Peraturan Pemerintah","Peraturan Daerah Provinsi"],a:0,e:"UUD NRI Tahun 1945 menempati urutan tertinggi dalam hierarki."},
+{q:"Urutan peraturan yang tepat setelah UUD 1945 dalam hierarki adalah ...",o:["Perpres – Ketetapan MPR – UU","PP – UU – Ketetapan MPR","Perda – Perpres – UU","Ketetapan MPR – UU/Perppu"],a:3,e:"Setelah UUD 1945, urutannya adalah Ketetapan MPR, lalu UU/Perppu."},
+{q:"Peraturan yang dibentuk pemerintah daerah provinsi bersama DPRD provinsi disebut ...",o:["Peraturan Pemerintah","Peraturan Daerah Provinsi","Peraturan Presiden","Undang-Undang"],a:1,e:"Perda Provinsi dibentuk oleh DPRD Provinsi dengan persetujuan bersama gubernur."},
+{q:"Jika peraturan lebih rendah bertentangan dengan peraturan lebih tinggi, maka ...",o:["peraturan lebih rendah harus tetap dilaksanakan","kedua peraturan otomatis tidak berlaku","peraturan lebih rendah tidak boleh bertentangan dan dapat diuji melalui mekanisme hukum","masyarakat bebas memilih aturan"],a:2,e:"Peraturan harus selaras; aturan yang diduga bertentangan dapat diuji melalui mekanisme yang berlaku."},
+{q:"Teman mengajakmu melanggar aturan sekolah. Sikap paling tepat adalah ...",o:["ikut agar tidak dianggap berbeda","diam membiarkan pelanggaran","memviralkan untuk mempermalukan teman","menolak, tetap menaati aturan, dan mengingatkan dengan baik"],a:3,e:"Komitmen menaati aturan disertai keberanian menolak pelanggaran dan menegur secara santun."},
+{q:"Komitmen terbaik menerapkan peraturan perundang-undangan adalah ...",o:["taat dengan kesadaran, tanggung jawab, dan konsisten meskipun tidak diawasi","taat hanya saat ada petugas","mengikuti aturan yang menguntungkan diri sendiri","taat semata-mata karena takut hukuman"],a:0,e:"Ketaatan yang baik tumbuh dari kesadaran dan tanggung jawab, bukan hanya takut sanksi."}
+];
+let idx=0, answers=Array(data.length).fill(null), student="", kelas="";
+const $=id=>document.getElementById(id);
+$("begin").onclick=()=>{
+ student=$("studentName").value.trim(); kelas=$("studentClass").value.trim();
+ if(!student||!kelas){alert("Mohon isi nama dan kelas terlebih dahulu.");return}
+ $("start").classList.add("hidden");$("quiz").classList.remove("hidden");
+ $("studentBadge").textContent=student+" · "+kelas;render();
+};
+function render(){
+ const d=data[idx];$("qCount").textContent=`Soal ${idx+1} dari ${data.length}`;
+ $("bar").style.width=((idx+1)/data.length*100)+"%";
+ $("question").textContent=(idx+1)+". "+d.q;
+ $("options").innerHTML="";
+ d.o.forEach((opt,i)=>{
+  const el=document.createElement("div");el.className="option"+(answers[idx]===i?" selected":"");
+  el.innerHTML=`<span class="letter">${"ABCD"[i]}</span><span></span>`;el.lastChild.textContent=opt;
+  el.onclick=()=>{answers[idx]=i;render()};$("options").appendChild(el);
+ });
+ $("prev").disabled=idx===0;
+ $("next").classList.toggle("hidden",idx===data.length-1);
+ $("finish").classList.toggle("hidden",idx!==data.length-1);
+ const n=answers.filter(x=>x!==null).length;
+ $("answeredNote").textContent=`${n} dari ${data.length} soal sudah dijawab.`;
+}
+$("prev").onclick=()=>{if(idx>0){idx--;render()}};
+$("next").onclick=()=>{if(idx<data.length-1){idx++;render()}};
+$("finish").onclick=()=>{
+ const blank=answers.filter(x=>x===null).length;
+ if(blank>0&&!confirm(`Masih ada ${blank} soal yang belum dijawab. Yakin ingin mengumpulkan?`))return;
+ const correct=answers.reduce((n,x,i)=>n+(x===data[i].a?1:0),0), wrong=answers.filter((x,i)=>x!==null&&x!==data[i].a).length;
+ const score=Math.round(correct/data.length*100);
+ $("quiz").classList.add("hidden");$("result").classList.remove("hidden");
+ $("resultName").textContent=`${student} · ${kelas}`;
+ $("score").textContent=score;$("correctN").textContent=correct;$("wrongN").textContent=wrong;$("unansweredN").textContent=blank;
+};
+$("showReview").onclick=()=>{
+ const rev=$("review");rev.classList.toggle("hidden");
+ if(!rev.dataset.ready){
+  rev.innerHTML=data.map((d,i)=>{
+   const isCorrect=answers[i]===d.a;
+   const chosen=answers[i]===null?"Belum dijawab":`Jawabanmu: ${"ABCD"[answers[i]]}. ${d.o[answers[i]]}`;
+   return `<div class="reviewitem ${isCorrect?"correct":"wrong"}"><h3>${i+1}. ${d.q}</h3><p>${chosen}</p><p><strong>Jawaban benar:</strong> ${"ABCD"[d.a]}. ${d.o[d.a]}</p><p><strong>Penjelasan:</strong> ${d.e}</p></div>`;
+  }).join("");rev.dataset.ready="1";
+ }
+ $("showReview").textContent=rev.classList.contains("hidden")?"Lihat Pembahasan Jawaban":"Sembunyikan Pembahasan";
+};
+</script>
+</body>
+</html>
